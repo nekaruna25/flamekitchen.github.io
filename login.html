@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login – FlameKitchen</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.auth-visual {
+  background: url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=70') center/cover no-repeat;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 60px;
+}
+.auth-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(26,16,6,0.3) 0%, rgba(26,16,6,0.85) 100%);
+}
+.auth-visual-text { position: relative; z-index: 1; }
+.auth-visual-text h2 { font-family: 'Playfair Display', serif; font-size: 2.5rem; line-height: 1.2; margin-bottom: 12px; }
+.auth-visual-text p { color: rgba(255,255,255,0.7); line-height: 1.7; }
+
+.auth-form-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: var(--dark);
+}
+.auth-form {
+  width: 100%;
+  max-width: 420px;
+}
+.auth-logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--primary); margin-bottom: 40px; display: block; text-decoration: none; }
+.auth-logo span { color: var(--secondary); }
+
+.form-tabs { display: flex; gap: 0; background: var(--dark-2); border-radius: 50px; padding: 4px; margin-bottom: 36px; }
+.form-tab { flex: 1; text-align: center; padding: 10px; border-radius: 50px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: var(--transition); color: var(--text-muted); }
+.form-tab.active { background: var(--primary); color: white; }
+
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+.form-group input {
+  width: 100%;
+  background: var(--card-bg);
+  border: 1px solid var(--dark-3);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,107,53,0.1); }
+.form-group input::placeholder { color: var(--text-muted); opacity: 0.6; }
+
+.form-footer { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; font-size: 0.85rem; }
+.form-footer label { display: flex; align-items: center; gap: 8px; color: var(--text-muted); cursor: pointer; }
+.form-footer a { color: var(--primary); text-decoration: none; }
+
+.auth-divider { text-align: center; color: var(--text-muted); font-size: 0.85rem; margin: 20px 0; position: relative; }
+.auth-divider::before, .auth-divider::after { content: ''; position: absolute; top: 50%; width: 40%; height: 1px; background: var(--dark-3); }
+.auth-divider::before { left: 0; }
+.auth-divider::after { right: 0; }
+
+.social-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 0; }
+.social-btn { background: var(--card-bg); border: 1px solid var(--dark-3); border-radius: var(--radius-sm); padding: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; color: var(--text); transition: var(--transition); }
+.social-btn:hover { border-color: var(--primary); }
+
+@media (max-width: 768px) {
+  .auth-page { grid-template-columns: 1fr; }
+  .auth-visual { min-height: 250px; }
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-logo">🔥 FlameKitchen</div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<div class="auth-page">
+  <div class="auth-visual">
+    <div class="auth-visual-text">
+      <h2>Good food is always cooking</h2>
+      <p>Join thousands of food lovers who order from FlameKitchen every day.</p>
+    </div>
+  </div>
+  <div class="auth-form-wrap">
+    <div class="auth-form">
+      <a href="index.html" class="auth-logo">🔥 Flame<span>Kitchen</span></a>
+
+      <div class="form-tabs">
+        <div class="form-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</div>
+        <div class="form-tab" id="tabRegister" onclick="switchTab('register')">Register</div>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="loginForm">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="you@example.com" id="loginEmail">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" placeholder="Enter your password" id="loginPass">
+        </div>
+        <div class="form-footer">
+          <label><input type="checkbox"> Remember me</label>
+          <a href="#">Forgot password?</a>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="handleLogin()">Sign In →</button>
+        <div class="auth-divider">or continue with</div>
+        <div class="social-btns">
+          <button class="social-btn">🔵 Google</button>
+          <button class="social-btn">🔷 Facebook</button>
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="registerForm" style="display:none;">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" placeholder="John Doe" id="regName">
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="you@example.com" id="regEmail">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" placeholder="Create a strong password" id="regPass">
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" placeholder="Repeat password" id="regPass2">
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="handleRegister()">Create Account →</button>
+        <div class="auth-divider">or continue with</div>
+        <div class="social-btns">
+          <button class="social-btn">🔵 Google</button>
+          <button class="social-btn">🔷 Facebook</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+function switchTab(tab) {
+  document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+}
+
+function handleLogin() {
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  if (!email || !pass) { showToast('❌ Please fill all fields'); return; }
+  showToast('✅ Welcome back! Redirecting...');
+  setTimeout(() => window.location.href = 'index.html', 1500);
+}
+
+function handleRegister() {
+  const name = document.getElementById('regName').value;
+  const email = document.getElementById('regEmail').value;
+  const pass = document.getElementById('regPass').value;
+  const pass2 = document.getElementById('regPass2').value;
+  if (!name || !email || !pass) { showToast('❌ Please fill all fields'); return; }
+  if (pass !== pass2) { showToast('❌ Passwords do not match'); return; }
+  showToast('🎉 Account created! Welcome!');
+  setTimeout(() => window.location.href = 'index.html', 1500);
+}
+</script>
+</body>
+</html>

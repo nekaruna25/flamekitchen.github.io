@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart – FlameKitchen</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.cart-page { padding: 120px 5% 80px; max-width: 1280px; margin: 0 auto; }
+.cart-page h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 40px; }
+.cart-page h1 em { color: var(--primary); font-style: normal; }
+
+.cart-layout { display: grid; grid-template-columns: 1fr 360px; gap: 40px; align-items: start; }
+
+.cart-items { display: flex; flex-direction: column; gap: 16px; }
+.cart-item { background: var(--card-bg); border-radius: var(--radius); padding: 20px; display: flex; gap: 20px; align-items: center; border: 1px solid var(--dark-3); transition: var(--transition); }
+.cart-item:hover { border-color: rgba(255,107,53,0.2); }
+.cart-item img { width: 80px; height: 80px; object-fit: cover; border-radius: var(--radius-sm); flex-shrink: 0; }
+.cart-item-info { flex: 1; }
+.cart-item-name { font-family: 'Playfair Display', serif; font-size: 1.05rem; margin-bottom: 4px; }
+.cart-item-price { color: var(--primary); font-weight: 700; font-size: 1rem; }
+.cart-item-qty { display: flex; align-items: center; gap: 0; background: var(--dark-3); border-radius: 50px; overflow: hidden; width: fit-content; margin-top: 10px; }
+.qty-btn-sm { width: 34px; height: 34px; background: none; border: none; color: var(--text); font-size: 1rem; cursor: pointer; transition: background 0.2s; }
+.qty-btn-sm:hover { background: var(--primary); color: white; }
+.cart-item-total { font-weight: 700; color: var(--secondary); font-size: 1rem; min-width: 60px; text-align: right; }
+.remove-btn { background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; transition: color 0.2s; padding: 4px; }
+.remove-btn:hover { color: var(--accent); }
+
+/* SUMMARY */
+.cart-summary { background: var(--card-bg); border-radius: var(--radius); padding: 28px; border: 1px solid var(--dark-3); position: sticky; top: 90px; }
+.cart-summary h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin-bottom: 24px; }
+.summary-row { display: flex; justify-content: space-between; margin-bottom: 14px; color: var(--text-muted); font-size: 0.9rem; }
+.summary-row.total { color: var(--text); font-weight: 700; font-size: 1.1rem; border-top: 1px solid var(--dark-3); padding-top: 14px; margin-top: 4px; }
+.summary-row.total span:last-child { color: var(--primary); font-family: 'Playfair Display', serif; font-size: 1.4rem; }
+
+.coupon-input { display: flex; gap: 8px; margin: 20px 0; }
+.coupon-input input { flex: 1; background: var(--dark-3); border: 1px solid var(--dark-3); border-radius: 8px; padding: 10px 14px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; }
+.coupon-input input:focus { border-color: var(--primary); }
+
+.empty-cart { text-align: center; padding: 80px 20px; color: var(--text-muted); }
+.empty-cart .emoji { font-size: 4rem; display: block; margin-bottom: 20px; }
+.empty-cart h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 12px; }
+
+@media (max-width: 768px) {
+  .cart-layout { grid-template-columns: 1fr; }
+  .cart-item { flex-wrap: wrap; }
+  .cart-item img { width: 60px; height: 60px; }
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-logo">🔥 FlameKitchen</div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">🔥 Flame<span>Kitchen</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="login.html">Login</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle">☀️</button>
+      <a href="cart.html" class="cart-icon">🛒 <span class="cart-badge">0</span></a>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="menu.html">Menu</a>
+  <a href="contact.html">Contact</a>
+  <a href="login.html">Login</a>
+  <a href="cart.html">🛒 Cart</a>
+</div>
+
+<div class="cart-page">
+  <h1>Your <em>Cart</em> 🛒</h1>
+  <div id="cartContent"></div>
+</div>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="nav-logo">🔥 Flame<span>Kitchen</span></div>
+      <p>Bringing the finest flavours from our kitchen to your door.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul><li><a href="index.html">Home</a></li><li><a href="menu.html">Menu</a></li></ul>
+    </div>
+  </div>
+  <div class="footer-bottom"><p>© 2025 FlameKitchen. Crafted with ❤️ and 🔥</p></div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+let discount = 0;
+
+const COUPONS = { 'SAVE20': 0.20, 'PIZZA30': 0.30, 'FREESHIP': 0 };
+
+function renderCart() {
+  const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+  const content = document.getElementById('cartContent');
+
+  if (cart.length === 0) {
+    content.innerHTML = `
+      <div class="empty-cart">
+        <span class="emoji">🍽️</span>
+        <h2>Your cart is empty</h2>
+        <p>Looks like you haven't added anything yet.</p>
+        <a href="menu.html" class="btn btn-primary" style="margin-top:24px;">Browse Menu</a>
+      </div>`;
+    return;
+  }
+
+  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const delivery = subtotal >= 25 ? 0 : 2.99;
+  const discountAmt = subtotal * discount;
+  const total = subtotal - discountAmt + delivery;
+
+  content.innerHTML = `
+    <div class="cart-layout">
+      <div class="cart-items" id="cartItems">
+        ${cart.map(item => `
+          <div class="cart-item fade-in" id="item-${item.id}">
+            <img src="${item.img}" alt="${item.name}">
+            <div class="cart-item-info">
+              <div class="cart-item-name">${item.name}</div>
+              <div class="cart-item-price">$${item.price}</div>
+              <div class="cart-item-qty">
+                <button class="qty-btn-sm" onclick="changeQty(${item.id}, -1)">−</button>
+                <span style="padding:0 14px;font-weight:600;">${item.qty}</span>
+                <button class="qty-btn-sm" onclick="changeQty(${item.id}, 1)">+</button>
+              </div>
+            </div>
+            <div class="cart-item-total">$${(item.price * item.qty).toFixed(2)}</div>
+            <button class="remove-btn" onclick="removeItem(${item.id})" title="Remove">✕</button>
+          </div>`).join('')}
+        <div style="display:flex;gap:16px;margin-top:8px;flex-wrap:wrap;">
+          <a href="menu.html" class="btn btn-outline">← Continue Shopping</a>
+          <button class="btn" style="background:var(--dark-3);color:var(--text-muted);" onclick="clearCart()">🗑️ Clear Cart</button>
+        </div>
+      </div>
+      <div class="cart-summary">
+        <h2>Order Summary</h2>
+        <div class="summary-row"><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+        <div class="summary-row"><span>Delivery</span><span>${delivery === 0 ? '<span style="color:var(--success)">Free</span>' : '$'+delivery.toFixed(2)}</span></div>
+        ${discount > 0 ? `<div class="summary-row"><span>Discount (${discount*100}%)</span><span style="color:var(--success)">-$${discountAmt.toFixed(2)}</span></div>` : ''}
+        <div class="summary-row total"><span>Total</span><span>$${total.toFixed(2)}</span></div>
+        <div class="coupon-input">
+          <input type="text" id="couponInput" placeholder="Enter coupon code" oninput="this.value=this.value.toUpperCase()">
+          <button class="btn btn-sm btn-primary" onclick="applyCoupon()">Apply</button>
+        </div>
+        <div id="couponMsg" style="font-size:0.82rem;margin-bottom:16px;"></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;font-size:1rem;" onclick="checkout()">Checkout →</button>
+        <div style="margin-top:12px;text-align:center;font-size:0.8rem;color:var(--text-muted);">🔒 Secure checkout · 💳 All cards accepted</div>
+      </div>
+    </div>`;
+
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+}
+
+function changeQty(id, delta) {
+  let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+  const idx = cart.findIndex(i => i.id === id);
+  if (idx === -1) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  localStorage.setItem('cart', JSON.stringify(cart));
+  updateCartBadge();
+  renderCart();
+}
+
+function removeItem(id) {
+  let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+  cart = cart.filter(i => i.id !== id);
+  localStorage.setItem('cart', JSON.stringify(cart));
+  updateCartBadge();
+  renderCart();
+}
+
+function clearCart() {
+  if (confirm('Clear your entire cart?')) {
+    localStorage.setItem('cart', '[]');
+    updateCartBadge();
+    renderCart();
+  }
+}
+
+function applyCoupon() {
+  const code = document.getElementById('couponInput').value.trim().toUpperCase();
+  const msg = document.getElementById('couponMsg');
+  if (COUPONS[code] !== undefined) {
+    discount = COUPONS[code];
+    msg.innerHTML = `<span style="color:var(--success);">✅ Coupon applied! ${code}</span>`;
+    renderCart();
+  } else {
+    msg.innerHTML = `<span style="color:var(--accent);">❌ Invalid coupon code</span>`;
+  }
+}
+
+function checkout() {
+  showToast('🎉 Order placed successfully! Thank you!');
+  setTimeout(() => {
+    localStorage.setItem('cart', '[]');
+    updateCartBadge();
+    renderCart();
+  }, 1500);
+}
+
+renderCart();
+</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu – FlameKitchen</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.menu-hero {
+  padding: 140px 5% 60px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255,107,53,0.15) 0%, transparent 60%), var(--dark);
+  text-align: center;
+}
+.menu-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 5vw, 4rem); }
+.menu-hero h1 em { color: var(--primary); font-style: normal; }
+.menu-hero p { color: var(--text-muted); margin-top: 12px; font-size: 1.1rem; }
+
+.filter-bar {
+  display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+  padding: 0 5% 40px; max-width: 900px; margin: 0 auto;
+}
+.filter-btn {
+  background: var(--card-bg); border: 1px solid var(--dark-3);
+  color: var(--text); padding: 10px 22px; border-radius: 50px;
+  cursor: pointer; font-size: 0.9rem; font-weight: 500;
+  font-family: 'DM Sans', sans-serif; transition: var(--transition);
+}
+.filter-btn:hover, .filter-btn.active {
+  background: var(--primary); border-color: var(--primary); color: white;
+}
+
+.menu-section { padding: 0 5% 80px; }
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; max-width: 1280px; margin: 0 auto; }
+.menu-grid .food-card { opacity: 1; transform: none; }
+.food-card.hidden { display: none; }
+.no-results { text-align: center; padding: 60px; color: var(--text-muted); grid-column: 1/-1; }
+.no-results .emoji { font-size: 3rem; display: block; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-logo">🔥 FlameKitchen</div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">🔥 Flame<span>Kitchen</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="menu.html" class="active">Menu</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="login.html">Login</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle">☀️</button>
+      <a href="cart.html" class="cart-icon">🛒 <span class="cart-badge">0</span></a>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="menu.html">Menu</a>
+  <a href="contact.html">Contact</a>
+  <a href="login.html">Login</a>
+  <a href="cart.html">🛒 Cart</a>
+</div>
+
+<div class="menu-hero">
+  <div class="section-tag">Our Full Menu</div>
+  <h1>Explore <em>Every Flavour</em></h1>
+  <p>Fresh ingredients, bold flavours — pick your next obsession.</p>
+  <div style="margin-top:28px;">
+    <div class="search-bar">
+      <span>🔍</span>
+      <input type="text" id="searchInput" placeholder="Search dishes...">
+      <button onclick="doSearch()">→</button>
+    </div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn active" data-cat="all">🍽️ All</button>
+  <button class="filter-btn" data-cat="burger">🍔 Burgers</button>
+  <button class="filter-btn" data-cat="pizza">🍕 Pizza</button>
+  <button class="filter-btn" data-cat="drinks">🥤 Drinks</button>
+  <button class="filter-btn" data-cat="desserts">🍰 Desserts</button>
+  <button class="filter-btn" data-cat="special">⭐ Special</button>
+  <button class="filter-btn" data-cat="sides">🍟 Sides</button>
+</div>
+
+<div class="menu-section">
+  <div class="menu-grid" id="menuGrid"></div>
+</div>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="nav-logo">🔥 Flame<span>Kitchen</span></div>
+      <p>Bringing the finest flavours from our kitchen to your door — fast, fresh, and full of fire.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul><li><a href="index.html">Home</a></li><li><a href="menu.html">Menu</a></li><li><a href="cart.html">Cart</a></li><li><a href="contact.html">Contact</a></li></ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul><li><a href="#">📞 +1 (555) 123-4567</a></li><li><a href="#">✉️ hello@flamekitchen.com</a></li></ul>
+    </div>
+  </div>
+  <div class="footer-bottom"><p>© 2025 FlameKitchen. Crafted with ❤️ and 🔥</p></div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+const grid = document.getElementById('menuGrid');
+let activecat = 'all';
+let searchTerm = '';
+
+// Check URL param
+const urlCat = new URLSearchParams(location.search).get('cat');
+if (urlCat) activecat = urlCat;
+
+function renderMenu() {
+  grid.innerHTML = '';
+  const filtered = FOODS.filter(f => {
+    const catMatch = activecat === 'all' || f.category === activecat;
+    const searchMatch = !searchTerm || f.name.toLowerCase().includes(searchTerm);
+    return catMatch && searchMatch;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="no-results"><span class="emoji">😕</span>No dishes found. Try a different search.</div>';
+    return;
+  }
+
+  filtered.forEach((food, i) => {
+    const card = document.createElement('div');
+    card.className = 'food-card fade-in';
+    card.style.animationDelay = `${i * 0.06}s`;
+    card.innerHTML = `
+      <a href="product.html?id=${food.id}" style="text-decoration:none;color:inherit;">
+        <img src="${food.img}" alt="${food.name}" loading="lazy">
+      </a>
+      <div class="card-body">
+        ${food.badge ? `<div class="badge badge-offer" style="margin-bottom:8px;">${food.badge}</div>` : ''}
+        <div class="card-name">${food.name}</div>
+        <div style="color:var(--text-muted);font-size:0.82rem;margin:4px 0 10px;">${food.desc.slice(0,60)}...</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;">
+          <span class="stars">${'★'.repeat(Math.floor(food.rating))}${'☆'.repeat(5-Math.floor(food.rating))}</span>
+          <span style="font-size:0.8rem;color:var(--text-muted);">${food.rating}</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$${food.price}</span>
+          <div style="display:flex;gap:8px;">
+            <a href="product.html?id=${food.id}" class="btn btn-sm btn-outline">View</a>
+            <button class="btn btn-sm btn-primary" onclick="addToCart({id:${food.id},name:'${food.name}',price:${food.price},img:'${food.img}'})">+ Cart</button>
+          </div>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+}
+
+// Filter buttons
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  if (btn.dataset.cat === activecat) btn.classList.add('active');
+  else btn.classList.remove('active');
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activecat = btn.dataset.cat;
+    renderMenu();
+  });
+});
+
+function doSearch() {
+  searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+  renderMenu();
+}
+document.getElementById('searchInput').addEventListener('keyup', e => {
+  if (e.key === 'Enter') doSearch();
+  searchTerm = e.target.value.toLowerCase().trim();
+  renderMenu();
+});
+
+renderMenu();
+</script>
+</body>
+</html>
